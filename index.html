@@ -1,1381 +1,881 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OSINT Hunter | Ultimate OSINT Toolkit</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #0f1a30;
-            --secondary: #1e3a8a;
-            --accent: #ff6b6b;
-            --light: #e2e8f0;
-            --dark: #0a1128;
-            --success: #4ade80;
-            --warning: #fbbf24;
-            --purple: #8b5cf6;
-            --cyan: #22d3ee;
-            --gradient: linear-gradient(135deg, #1e3a8a, #0f1a30);
-            --gradient-accent: linear-gradient(135deg, #ff6b6b, #8b5cf6);
-            --card-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            --hover-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--dark);
-            color: var(--light);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Enhanced Space Background */
-        .space-background {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
-            overflow: hidden;
-        }
-
-        .star {
-            position: absolute;
-            background-color: white;
-            border-radius: 50%;
-            animation: twinkle 5s infinite;
-        }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.2); }
-        }
-
-        .comet {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 50%;
-            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.5);
-            animation: comet 15s linear infinite;
-        }
-
-        @keyframes comet {
-            0% {
-                transform: translate(0, 0);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(-1000px, 1000px);
-                opacity: 0;
-            }
-        }
-
-        .nebula {
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(139, 92, 246, 0) 70%);
-            filter: blur(40px);
-            animation: float 20s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            25% { transform: translate(50px, 30px) scale(1.1); }
-            50% { transform: translate(30px, 50px) scale(0.9); }
-            75% { transform: translate(-20px, 20px) scale(1.05); }
-        }
-
-        /* Header Styles */
-        header {
-            background: rgba(15, 26, 48, 0.9);
-            color: white;
-            padding: 1rem 0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
-            backdrop-filter: blur(10px);
-        }
-
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1.5rem;
-            font-weight: 700;
-            background: var(--gradient-accent);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .logo i {
-            color: var(--accent);
-        }
-
-        nav ul {
-            display: flex;
-            list-style: none;
-            gap: 2rem;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            padding: 5px 10px;
-            border-radius: 4px;
-            position: relative;
-        }
-
-        nav a::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--accent);
-            transition: width 0.3s ease;
-        }
-
-        nav a:hover::after {
-            width: 100%;
-        }
-
-        /* Hero Section */
-        .hero {
-            padding: 6rem 0 5rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .logo-container {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 2rem;
-        }
-
-        .main-logo {
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            background: var(--gradient-accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
-            animation: logoGlow 3s ease-in-out infinite alternate;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .main-logo::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
-            transform: rotate(45deg);
-            animation: shine 3s infinite;
-        }
-
-        .main-logo i {
-            font-size: 5rem;
-            color: white;
-            z-index: 1;
-        }
-
-        @keyframes logoGlow {
-            from {
-                box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-            }
-            to {
-                box-shadow: 0 0 40px rgba(34, 211, 238, 0.8), 0 0 60px rgba(139, 92, 246, 0.6);
-            }
-        }
-
-        .hero h1 {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(to right, #ff6b6b, #8b5cf6, #22d3ee);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: textGlow 3s ease-in-out infinite alternate;
-            position: relative;
-            overflow: hidden;
-            min-height: 1.2em;
-        }
-
-        .hero h1::after {
-            content: '|';
-            position: absolute;
-            right: 0;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
-        @keyframes textGlow {
-            from {
-                text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
-            }
-            to {
-                text-shadow: 0 0 20px rgba(34, 211, 238, 0.8), 0 0 30px rgba(139, 92, 246, 0.6);
-            }
-        }
-
-        .hero p {
-            font-size: 1.3rem;
-            margin-bottom: 2.5rem;
-            opacity: 0.9;
-            animation: fadeInUp 1s ease;
-        }
-
-        /* Categories Section */
-        .categories {
-            padding: 5rem 0;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-title h2 {
-            font-size: 2.8rem;
-            margin-bottom: 1rem;
-            position: relative;
-            display: inline-block;
-            background: linear-gradient(to right, #ff6b6b, #8b5cf6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            overflow: hidden;
-            min-height: 1.2em;
-        }
-
-        .section-title h2::after {
-            content: '|';
-            position: absolute;
-            right: 0;
-            animation: blink 1s infinite;
-        }
-
-        .section-title h2::before {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 4px;
-            background: var(--gradient-accent);
-            border-radius: 2px;
-        }
-
-        .section-title p {
-            font-size: 1.2rem;
-            opacity: 0.8;
-        }
-
-        .category-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-
-        .category-card {
-            background: rgba(30, 58, 138, 0.2);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: var(--card-shadow);
-            transition: all 0.4s ease;
-            cursor: pointer;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-            z-index: 1;
-        }
-
-        .category-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--gradient);
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            z-index: -1;
-        }
-
-        .category-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: var(--hover-shadow);
-        }
-
-        .category-card:hover::before {
-            opacity: 1;
-        }
-
-        .category-icon {
-            height: 140px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3rem;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .category-icon::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--gradient-accent);
-            opacity: 0.8;
-            z-index: -1;
-        }
-
-        .category-content {
-            padding: 1.8rem;
-        }
-
-        .category-content h3 {
-            font-size: 1.4rem;
-            margin-bottom: 1rem;
-            color: white;
-        }
-
-        .category-content p {
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 1.8rem;
-        }
-
-        .category-btn {
-            display: inline-block;
-            background: var(--gradient-accent);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-
-        .category-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 7px 15px rgba(255, 107, 107, 0.4);
-        }
-
-        /* Tools Section */
-        .tools {
-            padding: 5rem 0;
-        }
-
-        .tools-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 2rem;
-        }
-
-        .tool-card {
-            background: rgba(30, 58, 138, 0.2);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: var(--card-shadow);
-            transition: all 0.4s ease;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .tool-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            transition: left 0.7s ease;
-        }
-
-        .tool-card:hover::before {
-            left: 100%;
-        }
-
-        .tool-card:hover {
-            transform: translateY(-8px);
-            box-shadow: var(--hover-shadow);
-        }
-
-        .tool-header {
-            padding: 1.8rem;
-            background: var(--gradient);
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .tool-header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
-            transform: rotate(45deg);
-            animation: shine 3s infinite;
-        }
-
-        @keyframes shine {
-            0% { transform: translateX(-100%) rotate(45deg); }
-            100% { transform: translateX(100%) rotate(45deg); }
-        }
-
-        .tool-header h3 {
-            font-size: 1.4rem;
-            margin-bottom: 0.5rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .tool-body {
-            padding: 1.8rem;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-
-        .tool-body::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .tool-body::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
-
-        .tool-body::-webkit-scrollbar-thumb {
-            background: var(--accent);
-            border-radius: 10px;
-        }
-
-        .tool-link {
-            display: block;
-            margin-bottom: 1rem;
-            color: var(--cyan);
-            text-decoration: none;
-            transition: all 0.3s ease;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-            padding-left: 25px;
-        }
-
-        .tool-link::before {
-            content: '▸';
-            position: absolute;
-            left: 0;
-            color: var(--accent);
-            transition: all 0.3s ease;
-        }
-
-        .tool-link:hover {
-            color: var(--accent);
-            padding-left: 35px;
-        }
-
-        .tool-link:hover::before {
-            transform: translateX(5px);
-        }
-
-        .tool-link i {
-            margin-right: 10px;
-            color: var(--purple);
-        }
-
-        /* Features Section */
-        .features {
-            padding: 5rem 0;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .feature-card {
-            text-align: center;
-            padding: 2.5rem 2rem;
-            border-radius: 15px;
-            box-shadow: var(--card-shadow);
-            transition: all 0.4s ease;
-            background: rgba(30, 58, 138, 0.2);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: var(--gradient-accent);
-        }
-
-        .feature-card:hover {
-            transform: translateY(-8px);
-            box-shadow: var(--hover-shadow);
-        }
-
-        .feature-icon {
-            width: 90px;
-            height: 90px;
-            background: var(--gradient);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.8rem;
-            font-size: 2.2rem;
-            color: white;
-            transition: all 0.4s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .feature-card:hover .feature-icon {
-            transform: scale(1.1) rotate(10deg);
-            background: var(--gradient-accent);
-        }
-
-        .feature-card h3 {
-            font-size: 1.4rem;
-            margin-bottom: 1rem;
-            color: white;
-        }
-
-        .feature-card p {
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        /* Footer */
-        footer {
-            background: rgba(10, 17, 40, 0.9);
-            color: white;
-            padding: 4rem 0 2rem;
-            margin-top: 4rem;
-            position: relative;
-        }
-
-        .footer-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .footer-column h3 {
-            font-size: 1.3rem;
-            margin-bottom: 1.5rem;
-            position: relative;
-            padding-bottom: 10px;
-            color: var(--cyan);
-        }
-
-        .footer-column h3::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 40px;
-            height: 3px;
-            background: var(--gradient-accent);
-        }
-
-        .footer-links {
-            list-style: none;
-        }
-
-        .footer-links li {
-            margin-bottom: 12px;
-        }
-
-        .footer-links a {
-            color: rgba(255, 255, 255, 0.7);
-            text-decoration: none;
-            transition: all 0.3s ease;
-            display: inline-block;
-        }
-
-        .footer-links a:hover {
-            color: white;
-            transform: translateX(5px);
-        }
-
-        .copyright {
-            text-align: center;
-            padding-top: 2rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.9rem;
-        }
-        
-
-        /* Animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .fade-in {
-            opacity: 0;
-            animation: fadeIn 0.8s ease forwards;
-        }
-
-        .delay-1 { animation-delay: 0.2s; }
-        .delay-2 { animation-delay: 0.4s; }
-        .delay-3 { animation-delay: 0.6s; }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .header-content {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            
-            nav ul {
-                gap: 1rem;
-            }
-            
-            .hero h1 {
-                font-size: 2.8rem;
-            }
-            
-            .section-title h2 {
-                font-size: 2.2rem;
-            }
-            
-            .category-grid, .tools-grid, .features-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .main-logo {
-                width: 140px;
-                height: 140px;
-            }
-            
-            .main-logo i {
-                font-size: 4rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OSINT Hunter — a working directory of open-source intelligence tools</title>
+<meta name="description" content="A hand-organized directory of 110+ open-source intelligence tools: search engines, email and breach lookups, domain recon, blockchain tracing, media forensics, and geolocation.">
+<meta name="keywords" content="OSINT, open source intelligence, OSINT tools, reconnaissance, breach lookup, geolocation tools, threat intelligence">
+<meta name="author" content="Alfaz Hossain">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b0e13">
+<link rel="canonical" href="https://osinthunter.example.com/">
+
+<!-- Open Graph / social preview -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OSINT Hunter">
+<meta property="og:title" content="OSINT Hunter — a working directory of open-source intelligence tools">
+<meta property="og:description" content="110+ hand-organized OSINT tools across search, email, breach data, domain recon, blockchain, media forensics, and geolocation.">
+<meta property="og:image" content="https://f.top4top.io/p_3600jj0cv1.png">
+<meta property="og:url" content="https://osinthunter.example.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OSINT Hunter — a working directory of open-source intelligence tools">
+<meta name="twitter:description" content="110+ hand-organized OSINT tools across search, email, breach data, domain recon, blockchain, media forensics, and geolocation.">
+<meta name="twitter:image" content="https://f.top4top.io/p_3600jj0cv1.png">
+
+<!-- Favicon / touch icon -->
+<link rel="icon" type="image/png" href="https://f.top4top.io/p_3600jj0cv1.png">
+<link rel="apple-touch-icon" href="https://f.top4top.io/p_3600jj0cv1.png">
+
+<!-- Security: restrict what this static page is allowed to load/run -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="no-referrer">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://f.top4top.io">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "OSINT Hunter",
+  "description": "A hand-organized directory of open-source intelligence tools.",
+  "author": { "@type": "Person", "name": "Alfaz Hossain" },
+  "url": "https://osinthunter.example.com/"
+}
+</script>
+
+<style>
+  :root{
+    --bg:#0b0e13;
+    --surface:#121722;
+    --surface-2:#171d2a;
+    --border:#242c3b;
+    --border-soft:#1b212d;
+    --text:#eceef3;
+    --text-dim:#98a1b5;
+    --text-faint:#646d80;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+
+    --c-search:#6b8afd;
+    --c-image:#f0a53c;
+    --c-media:#f2765c;
+    --c-email:#3fcfba;
+    --c-people:#f082b8;
+    --c-web:#a98bfa;
+    --c-social:#ef7fa4;
+    --c-network:#5fcb7f;
+    --c-records:#e0c05c;
+    --c-business:#7fb7e8;
+    --c-chain:#57d6c2;
+    --c-code:#9aa3b8;
+    --c-geo:#5bd3e0;
+  }
+
+  :root[data-theme="light"]{
+    --bg:#f6f8fb;
+    --surface:#ffffff;
+    --surface-2:#ffffff;
+    --border:#dde2ea;
+    --border-soft:#e9edf3;
+    --text:#141821;
+    --text-dim:#525b6e;
+    --text-faint:#79839a;
+    --shadow:0 1px 2px rgba(16,24,40,.07);
+
+    --c-search:#3a63e8;
+    --c-image:#b06b08;
+    --c-media:#c9452a;
+    --c-email:#0d8a78;
+    --c-people:#c2447e;
+    --c-web:#6d45c6;
+    --c-social:#c43f74;
+    --c-network:#1c8039;
+    --c-records:#96760f;
+    --c-business:#2a6ba6;
+    --c-chain:#0b8a7c;
+    --c-code:#4a5567;
+    --c-geo:#0d8799;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.wordmark,.stat{font-family:'Space Grotesk','Inter',sans-serif;letter-spacing:-0.01em;}
+  a{color:inherit;}
+  button,input{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--c-search);outline-offset:2px;border-radius:4px;}
+  ::selection{background:var(--c-search);color:#fff;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  #skip-link:focus{
+    position:fixed;top:10px;left:10px;width:auto;height:auto;clip:auto;
+    background:var(--surface);color:var(--text);border:1px solid var(--c-search);
+    padding:10px 16px;border-radius:8px;z-index:200;font-size:14px;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:60;
+    background:color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .header-row{display:flex;align-items:center;gap:20px;padding:13px 0;}
+  .wordmark{display:flex;align-items:center;gap:10px;white-space:nowrap;text-decoration:none;}
+  .mark{
+    width:32px;height:32px;border-radius:9px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:color-mix(in srgb, var(--c-search) 16%, transparent);
+  }
+  .mark-img{width:22px;height:22px;object-fit:contain;display:block;}
+  .wordmark .name{font-size:16px;font-weight:600;line-height:1.1;}
+  .wordmark .sub{display:block;font-size:11px;font-weight:400;color:var(--text-faint);letter-spacing:0.02em;}
+
+  .search-box{
+    flex:1;min-width:0;max-width:460px;margin:0 auto;
+    display:flex;align-items:center;gap:9px;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:9px 12px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .search-box:focus-within{
+    border-color:var(--c-search);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--c-search) 18%, transparent);
+  }
+  .search-box > .ico{flex-shrink:0;color:var(--text-faint);line-height:0;}
+  #search{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font-size:14.5px;}
+  #search::-webkit-search-cancel-button{display:none;}
+  #search::placeholder{color:var(--text-faint);}
+  .kbd{font-size:11px;font-weight:500;color:var(--text-faint);border:1px solid var(--border);border-radius:5px;padding:1px 6px;flex-shrink:0;}
+  .icon-btn{
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    background:none;border:none;color:var(--text-faint);cursor:pointer;padding:2px;line-height:0;
+  }
+  .icon-btn:hover{color:var(--text);}
+  #clear-btn{display:none;}
+  .theme-btn{
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    width:34px;height:34px;border-radius:9px;
+    background:var(--surface);border:1px solid var(--border);
+    color:var(--text-dim);cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .theme-btn:hover{color:var(--text);border-color:var(--text-faint);}
+
+  .rail-wrap{border-top:1px solid var(--border-soft);}
+  .rail-row{display:flex;align-items:center;gap:8px;padding:9px 0;}
+  .rail-shell{position:relative;flex:1;min-width:0;}
+  .rail{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;}
+  .rail::-webkit-scrollbar{display:none;}
+  .rail-shell[data-fade="both"] .rail{mask-image:linear-gradient(90deg,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);}
+  .rail-shell[data-fade="start"] .rail{mask-image:linear-gradient(90deg,transparent 0,#000 30px);}
+  .rail-shell[data-fade="end"] .rail{mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent 100%);}
+  .rail.expanded{flex-wrap:wrap;overflow:visible;row-gap:8px;mask-image:none !important;}
+
+  .rail-btn{
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:8px;
+    background:var(--surface);border:1px solid var(--border);
+    color:var(--text-dim);cursor:pointer;transition:color .15s,border-color .15s,opacity .15s;
+  }
+  .rail-btn:hover:not([disabled]){color:var(--text);border-color:var(--text-faint);}
+  .rail-btn[disabled]{opacity:.3;cursor:default;}
+  .rail-btn.expand{width:auto;padding:0 11px;gap:6px;font-size:12.5px;font-weight:500;}
+  .rail-btn.expand svg{transition:transform .2s ease;}
+  .rail-btn.expand[aria-expanded="true"] svg{transform:rotate(180deg);}
+
+  .chip{
+    flex-shrink:0;display:flex;align-items:center;gap:7px;
+    font-size:12.5px;font-weight:500;color:var(--text-dim);
+    background:var(--surface);border:1px solid var(--border);
+    padding:6px 12px;border-radius:999px;cursor:pointer;
+    transition:color .15s,border-color .15s,background .15s,transform .12s;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--chip-color,var(--text-faint));flex-shrink:0;transition:box-shadow .15s;}
+  .chip:hover{color:var(--text);border-color:var(--chip-color,var(--text-faint));}
+  .chip[aria-pressed="true"]{
+    color:var(--text);border-color:var(--chip-color,var(--text-faint));
+    background:color-mix(in srgb, var(--chip-color,#888) 15%, transparent);
+  }
+  .chip[aria-pressed="true"] .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--chip-color,#888) 28%, transparent);}
+
+  /* ---------- hero ---------- */
+  .hero{padding:58px 0 30px;}
+  .hero h1{font-size:2.6rem;font-weight:600;line-height:1.14;max-width:660px;}
+  .hero p{max-width:560px;margin-top:16px;color:var(--text-dim);}
+  .hero-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--text-faint);}
+  .hero-meta b{color:var(--text-dim);font-weight:500;}
+  .search-meta{margin-top:16px;font-size:13.5px;color:var(--text-faint);min-height:21px;}
+
+  /* ---------- categories ---------- */
+  .category{
+    display:grid;grid-template-columns:235px minmax(0,1fr);gap:36px;
+    padding:32px 0;border-top:1px solid var(--border-soft);scroll-margin-top:140px;
+  }
+  .cat-head h2{font-size:17.5px;font-weight:600;display:flex;align-items:center;gap:10px;}
+  .cat-icon{
+    width:30px;height:30px;border-radius:8px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--cat-color) 16%, transparent);
+    color:var(--cat-color);
+  }
+  .cat-head p{font-size:13.5px;color:var(--text-dim);margin-top:10px;line-height:1.5;}
+  .cat-head .count{
+    display:inline-block;margin-top:12px;font-size:12px;font-weight:500;
+    color:var(--cat-color);
+    background:color-mix(in srgb, var(--cat-color) 13%, transparent);
+    padding:3px 9px;border-radius:999px;
+  }
+
+  .tool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .tool{
+    display:block;padding:12px 14px;text-decoration:none;
+    background:var(--surface);border:1px solid var(--border-soft);
+    border-left:3px solid var(--cat-color);border-radius:8px;
+    transition:border-color .14s,transform .14s,background .14s;
+  }
+  .tool:hover{border-color:var(--border);background:var(--surface-2);transform:translateY(-1px);}
+  .tool[hidden]{display:none;}
+  .tool.reveal{opacity:0;transform:translateY(8px);}
+  .tool.reveal.shown{opacity:1;transform:none;transition:opacity .45s ease, transform .45s ease;}
+  .tool-name{font-size:14.5px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .tool-name .link-ico{opacity:0;color:var(--cat-color);transition:opacity .14s;line-height:0;}
+  .tool:hover .tool-name .link-ico{opacity:1;}
+  .tool-desc{display:block;font-size:13px;color:var(--text-dim);margin-top:3px;line-height:1.45;}
+  .pill{
+    font-size:10.5px;font-weight:500;padding:2px 7px;border-radius:999px;
+    color:var(--cat-color);background:color-mix(in srgb, var(--cat-color) 17%, transparent);
+  }
+  mark{background:color-mix(in srgb, var(--cat-color) 30%, transparent);color:inherit;border-radius:3px;padding:0 1px;}
+
+  .no-results{display:none;padding:70px 0;text-align:center;color:var(--text-faint);font-size:14px;}
+  .no-results button{
+    margin-top:14px;background:var(--surface);border:1px solid var(--border);
+    color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;
+  }
+  .no-results button:hover{border-color:var(--text-faint);}
+
+  /* ---------- stats ---------- */
+  .about{border-top:1px solid var(--border-soft);padding:50px 0;}
+  .about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+  .about-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:20px;}
+  .stat{font-size:2rem;font-weight:600;}
+  .about-card .label{font-size:13.5px;color:var(--text-dim);margin-top:6px;}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border-soft);padding:34px 0 32px;font-size:13px;color:var(--text-faint);}
+  .footer-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .footer-links{display:flex;gap:18px;}
+  .footer-links a{color:var(--text-dim);text-decoration:none;}
+  .footer-links a:hover{color:var(--text);}
+  .note{margin-top:20px;padding-top:18px;border-top:1px solid var(--border-soft);max-width:780px;line-height:1.6;}
+
+  .top-btn{
+    position:sticky;bottom:24px;margin:0 24px 0 auto;
+    display:none;align-items:center;gap:7px;
+    background:var(--surface);border:1px solid var(--border);color:var(--text-dim);
+    padding:9px 14px;border-radius:999px;cursor:pointer;font-size:13px;
+    box-shadow:var(--shadow);width:max-content;
+  }
+  .top-btn:hover{color:var(--text);border-color:var(--text-faint);}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  @media (max-width:900px){
+    .header-row{flex-wrap:wrap;gap:12px;}
+    .search-box{order:3;flex-basis:100%;max-width:none;margin:0;}
+    .theme-btn{margin-left:auto;}
+    .kbd{display:none;}
+    #search{font-size:16px;} /* prevents iOS Safari auto-zoom on focus */
+    .category{grid-template-columns:1fr;gap:16px;}
+    .tool-list{grid-template-columns:1fr;}
+    .hero{padding:40px 0 24px;}
+    .hero h1{font-size:2rem;}
+    .about-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:520px){
+    .wordmark .sub{display:none;}
+    .rail-btn:not(.expand){display:none;}
+    .rail-row{gap:6px;}
+    .about-card .stat{font-size:1.6rem;}
+  }
+</style>
 </head>
 <body>
-    <!-- Enhanced Space Background -->
-    <div class="space-background" id="spaceBackground"></div>
 
-    <!-- Header -->
-    <header>
-        <div class="container header-content">
-            <div class="logo">
-                <i class="fas fa-search"></i>
-                <span>OSINT Hunter</span>
-            </div>
-            <nav>
-                <ul>
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#categories">Categories</a></li>
-                    <li><a href="#tools">Tools</a></li>
-                    <li><a href="#features">Features</a></li>
-                    <li><a href="#about">About</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+<a class="sr-only" href="#top" id="skip-link">Skip to tool list</a>
+<noscript>
+  <div style="max-width:640px;margin:60px auto;padding:0 24px;font-family:sans-serif;color:#eceef3;background:#0b0e13;">
+    <h1 style="font-size:1.6rem;">OSINT Hunter</h1>
+    <p>This directory needs JavaScript enabled to display and search its tool listings. Please enable JavaScript, or view the source for the full list of links.</p>
+  </div>
+</noscript>
 
-    <!-- Hero Section -->
-<section class="hero" id="home">
-    <div class="container hero-content">
-        <div class="logo-container fade-in">
-            <!-- Replace this div with your logo image -->
-            <img src="https://f.top4top.io/p_3600jj0cv1.png" alt="OSINT Hunter Logo" class="main-logo">
-        </div>
-        <h1 class="fade-in" id="typing-title"></h1>
-        <p class="fade-in delay-1">Your comprehensive resource for Open Source Intelligence gathering with hundreds of specialized tools</p>
+<header>
+  <div class="wrap header-row">
+    <a class="wordmark" href="#top">
+      <span class="mark">
+        <img class="mark-img" src="https://f.top4top.io/p_3600jj0cv1.png" width="22" height="22" alt="" fetchpriority="high" onerror="this.style.display='none';document.getElementById('mark-fallback').style.display='flex';">
+        <svg id="mark-fallback" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="display:none">
+          <circle cx="8.6" cy="8.6" r="6" stroke="var(--c-search)" stroke-width="1.7"/>
+          <circle cx="8.6" cy="8.6" r="2" fill="var(--c-email)"/>
+          <line x1="13" y1="13" x2="17.6" y2="17.6" stroke="var(--c-search)" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="name">OSINT Hunter<span class="sub" id="header-count"></span></span>
+    </a>
+
+    <div class="search-box">
+      <span class="ico"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><line x1="10.8" y1="10.8" x2="14" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <label class="sr-only" for="search">Search tools</label>
+      <input id="search" type="search" placeholder="Search 100+ tools — try whois, breach, wallet, exif" autocomplete="off">
+      <button class="icon-btn" id="clear-btn" aria-label="Clear search">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <span class="kbd">/</span>
     </div>
-</section>
 
-    <!-- Tools Section -->
-    <section class="tools" id="tools">
-        <div class="container">
-            <div class="section-title">
-                <h2 id="tools-title"></h2>
-                <p>Hand-picked selection of essential OSINT resources</p>
-            </div>
-            <div class="tools-grid">
-                <!-- Search Engine Tools -->
-                <div class="tool-card fade-in">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-search"></i> Search Engines</h3>
-                        <p>Advanced search techniques</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://www.google.com/advanced_search" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Google Advanced Search
-                        </a>
-                        <a href="https://yandex.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Yandex
-                        </a>
-                        <a href="https://www.baidu.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Baidu
-                        </a>
-                        <a href="https://help.duckduckgo.com/duckduckgo-help-pages/results/syntax" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> DuckDuckGo Search Guide
-                        </a>
-                        <a href="https://www.bing.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Bing Search Guide
-                        </a>
-                        <a href="https://www.yahoo.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Yahoo
-                        </a>
-                    </div>
-                </div>
+    <button class="theme-btn" id="theme-btn" aria-label="Switch colour theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" id="theme-icon" aria-hidden="true"></svg>
+    </button>
+  </div>
 
-                <!-- Image OSINT Tools -->
-                <div class="tool-card fade-in delay-1">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-image"></i> Image Analysis</h3>
-                        <p>Reverse image search & analysis</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://images.google.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Google Image Search
-                        </a>
-                        <a href="https://yandex.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Yandex Images
-                        </a>
-                        <a href="https://tineye.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> TinEye
-                        </a>
-                        <a href="https://pimeyes.com/en" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> PimEyes Face Recognition
-                        </a>
-                        <a href="https://trends.google.com/trends/?geo=US" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Google Trends
-                        </a>
-                        <a href="https://www.bing.com/visualsearch" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Visual Search
-                        </a>
-                    </div>
-                </div>
+  <div class="rail-wrap">
+    <div class="wrap rail-row">
+      <button class="rail-btn" id="rail-prev" aria-label="Scroll categories left">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.6 2.6L4.2 7l4.4 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="rail-shell" id="rail-shell">
+        <div class="rail" id="rail" role="group" aria-label="Filter by category"></div>
+      </div>
+      <button class="rail-btn" id="rail-next" aria-label="Scroll categories right">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.4 2.6L9.8 7l-4.4 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="rail-btn expand" id="rail-expand" aria-expanded="false">
+        <span id="rail-expand-label">All</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
 
-                <!-- Email OSINT Tools -->
-                <div class="tool-card fade-in delay-2">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-envelope"></i> Email Intelligence</h3>
-                        <p>Email discovery & verification</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://hunter.io" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Hunter.io
-                        </a>
-                        <a href="https://phonebook.cz" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Phonebook.cz
-                        </a>
-                        <a href="https://www.voilanorbert.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> VoilaNorbert
-                        </a>
-                        <a href="https://tools.verifyemailaddress.io" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Email Hippo
-                        </a>
-                        <a href="https://email-checker.net/validate" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Email Checker
-                        </a>
-                        <a href="https://haveibeenpwned.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Email Breach History
-                        </a>
-                        <a href="https://hunter.io/email-verifier" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Email Verifier
-                        </a>
-                        <a href="https://mxtoolbox.com/EmailHeaders.aspx" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Email Header Analyzer
-                        </a>
-                    </div>
-                </div>
+<main id="top">
+  <section class="hero wrap">
+    <h1>A working directory of open-source intelligence tools</h1>
+    <p>Search syntax, email and breach lookups, domain and infrastructure recon, blockchain tracing, media forensics, and geolocation — organized by the task you're actually doing.</p>
+    <div class="hero-meta">
+      <span><b id="meta-tools">0</b> tools</span>
+      <span><b id="meta-cats">0</b> categories</span>
+      <span>Direct links, no redirects</span>
+    </div>
+    <p class="search-meta" id="search-meta" role="status" aria-live="polite"></p>
+  </section>
 
-                <!-- People Search Tools -->
-                <div class="tool-card fade-in">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-user-secret"></i> People Search</h3>
-                        <p>Personal information discovery</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://www.whitepages.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> WhitePages
-                        </a>
-                        <a href="https://www.truecaller.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> TrueCaller
-                        </a>
-                        <a href="https://www.spydialer.com/default.aspx" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> SpyDialer
-                        </a>
-                        <a href="https://www.blackbookonline.info/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Free Public Records
-                        </a>
-                        <a href="https://xlek.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Xlek
-                        </a>
-                        <a href="https://socialcatfish.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> SocialCatfish
-                        </a>
-                        <a href="https://www.twilio.com/en-us/user-authentication-identity/lookup" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Twilio Lookup
-                        </a>
-                        <a href="https://www.fonefinder.net/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Fone Finder
-                        </a>
-                    </div>
-                </div>
+  <div class="wrap" id="categories"></div>
 
-                <!-- Website OSINT Tools -->
-                <div class="tool-card fade-in delay-1">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-globe"></i> Website OSINT</h3>
-                        <p>Domain & website analysis</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://builtwith.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> BuiltWith
-                        </a>
-                        <a href="https://centralops.net/co" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Domain Dossier
-                        </a>
-                        <a href="https://www.virustotal.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Virus Total
-                        </a>
-                        <a href="https://web.archive.org" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Wayback Machine
-                        </a>
-                        <a href="https://shodan.io" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Shodan
-                        </a>
-                        <a href="https://www.urlvoid.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> URLVoid
-                        </a>
-                        <a href="https://viewdns.info/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> ViewDNS.info
-                        </a>
-                        <a href="https://en.fofa.info/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> FOFA
-                        </a>
-                        <a href="https://www.whois.com/whois/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Whois
-                        </a>
-                        <a href="https://iamshafayat.github.io/JSpider/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> JSpider
-                        </a>
-                        <a href="https://iamshafayat.github.io/ReconPro/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> ReconPro
-                        </a>
-                    </div>
-                </div>
+  <div class="no-results wrap" id="no-results">
+    <p>Nothing matches that search.</p>
+    <button id="reset-btn">Show all tools</button>
+  </div>
 
-                <!-- Social Media OSINT Tools -->
-                <div class="tool-card fade-in delay-2">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-share-alt"></i> Social Media</h3>
-                        <p>Social platform intelligence</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://whatsmyname.app/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> WhatsMyName 
-                        </a>
-                        <a href="https://tinfoleak.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Tinfoleak
-                        </a>
-                        <a href="https://instantusername.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Instant Username
-                        </a>
-                        <a href="https://intelx.io/tools?tab=facebook" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> IntelligenceX Facebook
-                        </a>
-                        <a href="https://infospace.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> infospace
-                        </a>
-                        <a href="https://twitter.com/search-advanced" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Twitter Advanced Search
-                        </a>
-                        <a href="https://radaris.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Radaris
-                        </a>
-                        <a href="https://registry.thebump.com/babyregistrysearch" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Baby registry search
-                        </a>
-                        <a href="https://whopostedwhat.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Who Posted What?
-                        </a>
-                        <a href="https://www.twiangulate.com/search/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Twiangulate
-                        </a>
-                        <a href="https://www.idcrawl.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Idcrawl Search
-                        </a>
-                    </div>
-                </div>
+  <section class="about wrap">
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="stat" id="stat-tools">0</div>
+        <p class="label">Tools indexed, each filed by what it actually does rather than alphabetically.</p>
+      </div>
+      <div class="about-card">
+        <div class="stat" id="stat-cats">0</div>
+        <p class="label">Categories, from search syntax and breach lookups to wallet tracing and satellite imagery.</p>
+      </div>
+      <div class="about-card">
+        <div class="stat">Direct links</div>
+        <p class="label">Every entry opens the tool itself — no redirects, trackers, or affiliate wrappers.</p>
+      </div>
+    </div>
+  </section>
 
-                <!-- IP & Network Tools -->
-                <div class="tool-card fade-in">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-network-wired"></i> IP & Network</h3>
-                        <p>Network intelligence & analysis</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://www.whatismyip.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> WhatIsMyIP
-                        </a>
-                        <a href="https://www.ipvoid.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> IPVoid
-                        </a>
-                        <a href="https://mxtoolbox.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> MXToolbox
-                        </a>
-                        <a href="https://www.abuseipdb.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> AbuseIPDB
-                        </a>
-                        <a href="https://bgp.he.net" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> BGP Toolkit
-                        </a>
-                        <a href="https://iplocation.io/ip" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> IP Location
-                        </a>
-                        <a href="https://www.ipqualityscore.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> IPQualityScore
-                        </a>
-                        <a href="https://www.dnsleaktest.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> DNS Leak Test
-                        </a>
-                    </div>
-                </div>
+  <button class="top-btn" id="top-btn">
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M6.5 11V2M2.5 6L6.5 2l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to top
+  </button>
+</main>
 
-                <!-- Public Records Tools -->
-                <div class="tool-card fade-in delay-1">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-archive"></i> Public Records</h3>
-                        <p>Government & public data</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://www.opencorporates.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> OpenCorporates
-                        </a>
-                        <a href="https://www.aihitdata.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> AI HIT Data
-                        </a>
-                        <a href="https://www.voterrecords.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Voter Records
-                        </a>
-                        <a href="https://publicrecords.searchsystems.net/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Public records searchsystems
-                        </a>
-                        <a href="https://www.spokeo.com" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Spokeo
-                        </a>
-                        <a href="https://www.courtlistener.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> CourtListener
-                        </a>
-                        <a href="https://www.nsopw.gov/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> NSOPW
-                        </a>
-                        <a href="https://www.crimemapping.com/home" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Inmate Locator
-                        </a>
-                        <a href="https://www.findagrave.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Find a Grave
-                        </a>
-                    </div>
-                </div>
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <span>OSINT Hunter — maintained by Alfaz Hossain</span>
+      <div class="footer-links">
+        <a href="https://facebook.com/PiratesoftheDeadFlag" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://discord.gg/m5vf4NNq" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://github.com/PiratesoftheDeadFlag" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <p class="note">Listed for research, journalism, and security work. Several of these tools return data about real people — use them only where you have a legitimate purpose and a lawful basis, and follow each service's own terms.</p>
+  </div>
+</footer>
 
-                <!-- GitHub OSINT Tools -->
-                <div class="tool-card fade-in delay-2">
-                    <div class="tool-header">
-                        <h3><i class="fab fa-github"></i> GitHub OSINT Tools</h3>
-                        <p>Open source OSINT tools</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://github.com/sherlock-project/sherlock" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Sherlock Project
-                        </a>
-                        <a href="https://github.com/amitrajputfff/Profil3r" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Profil3r
-                        </a>
-                        <a href="https://github.com/megadose/holehe" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Holehe
-                        </a>
-                        <a href="https://github.com/soxoj/maigret/blob/main/README.md" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Maigret
-                        </a>
-                        <a href="https://github.com/moonD4rk/HackBrowserData" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Hack Browser Data
-                        </a>
-                        <a href="https://github.com/JoelGMSec/EvilnoVNC/blob/main/README.md" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> EvilnoVNC
-                        </a>
-                        <a href="https://github.com/humblelad/Shodan-Dorks" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Shodan Dorks
-                        </a>
-                        <a href="https://github.com/twelvesec/gasmask" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Gasmask
-                        </a>
-                        <a href="https://github.com/opsdisk/pagodo" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Pagodo
-                        </a>
-                        <a href="https://github.com/mxrch/GHunt.git" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> GHunt
-                        </a>
-                        <a href="https://github.com/thenurhabib/collector" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Collector
-                        </a>
-                    </div>
-                </div>
+<script>
+const ICONS = {
+  search:'<circle cx="7.5" cy="7.5" r="4.6" stroke="currentColor" stroke-width="1.4"/><line x1="11" y1="11" x2="14" y2="14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  image:'<rect x="2.5" y="3.5" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6.8" r="1.1" fill="currentColor"/><path d="M3.2 11l3-2.8 2.6 2.4 2-1.7 2 1.9" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  media:'<path d="M8 2l5 2.4v4.1c0 2.7-2 4.6-5 5.5-3-.9-5-2.8-5-5.5V4.4L8 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.9 8.1l1.5 1.5 2.8-2.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  email:'<rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M2.6 4.6L8 8.6l5.4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  people:'<circle cx="8" cy="5.6" r="2.6" stroke="currentColor" stroke-width="1.4"/><path d="M3.2 13c.6-2.5 2.5-3.8 4.8-3.8S12.2 10.5 12.8 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  web:'<circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 8h11M8 2.5c1.6 1.7 2.4 3.6 2.4 5.5S9.6 12.3 8 13.5C6.4 12.3 5.6 10.4 5.6 8S6.4 4.2 8 2.5z" stroke="currentColor" stroke-width="1.3"/>',
+  social:'<circle cx="4.5" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="4.5" r="2" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="11.5" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M6.3 7.1l3.4-1.7M6.3 8.9l3.4 1.7" stroke="currentColor" stroke-width="1.3"/>',
+  network:'<rect x="2" y="2.5" width="5" height="4" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9.5" width="5" height="4" rx="1" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 6.5v3.5a1.5 1.5 0 001.5 1.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  records:'<path d="M4 2.5h5.5L12.5 5.5V13a.5.5 0 01-.5.5H4a.5.5 0 01-.5-.5V3a.5.5 0 01.5-.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 2.8v3h3M5.8 9h4.4M5.8 11h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+  business:'<rect x="2.2" y="5.5" width="11.6" height="8" rx="1.2" stroke="currentColor" stroke-width="1.4"/><path d="M6 5.5V4a1 1 0 011-1h2a1 1 0 011 1v1.5M2.5 8.6h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  chain:'<path d="M6.6 9.4l2.8-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M9 4.6l.9-.9a2.6 2.6 0 013.7 3.7l-.9.9M7 11.4l-.9.9a2.6 2.6 0 01-3.7-3.7l.9-.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  code:'<path d="M5.6 5L2.5 8l3.1 3M10.4 5l3.1 3-3.1 3M9.3 3.4l-2.6 9.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  geo:'<path d="M8 14s4.5-4.2 4.5-7.4A4.5 4.5 0 008 2.2a4.5 4.5 0 00-4.5 4.4C3.5 9.8 8 14 8 14z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.5" r="1.7" stroke="currentColor" stroke-width="1.3"/>'
+};
 
-                <!-- Geolocation Tools / Maps -->
-                <div class="tool-card fade-in delay-2">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-map-marker-alt"></i> Geolocation Tools / Maps</h3>
-                        <p>Map & Earth</p>
-                    </div>
-                    <div class="tool-body">
-                        <a href="https://nova.astrometry.net/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Astrometry
-                        </a>
-                        <a href="https://suncalc.net/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Suncalc
-                        </a>
-                        <a href="https://www.google.com/maps/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Google Maps
-                        </a>
-                        <a href="https://www.bing.com/maps" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Bing Map
-                        </a>
-                        <a href="https://maps.here.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> HERE Maps
-                        </a>
-                        <a href="https://data.mashedworld.com/dualmaps/map.htm" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Dual Maps
-                        </a>
-                        <a href="https://www.instantstreetview.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Instant Google Street View
-                        </a>
-                        <a href="https://wikimapia.org/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Wikimapia
-                        </a>
-                        <a href="https://www.openstreetmap.org/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> OpenStreetMap
-                        </a>
-                        <a href="https://zoom.earth/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Flash Earth
-                        </a>
-                        <a href="https://yandex.com/maps" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Yandex Maps
-                        </a>
-                        <a href="https://earth.google.com/web/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Google Earth Overlays
-                        </a>
-                        <a href="https://map.kakao.com/" class="tool-link" target="_blank">
-                            <i class="fas fa-external-link-alt"></i> Daum (Korean)
-                        </a>
-                    </div>
-                </div>
-                
-                <!-- More Tools -->
-                <div class="tool-card fade-in delay-2">
-                    <div class="tool-header">
-                        <h3><i class="fas fa-globe"></i> More Tools Coming soon..</h3>
-                        <p>Open source OSINT tools</p>
-                    </div>
-                    <div class="tool-body">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+const DATA = [
+  { id:"search", name:"Search engines", desc:"Query syntax and alternate indexes that surface what default results miss.", tools:[
+    { name:"Google Advanced Search", url:"https://www.google.com/advanced_search", desc:"Build precise queries with operators and filters." },
+    { name:"Yandex", url:"https://yandex.com", desc:"Strong on Russian-language and regional results." },
+    { name:"Baidu", url:"https://www.baidu.com", desc:"China's leading engine, useful for Chinese-language sources." },
+    { name:"DuckDuckGo search syntax", url:"https://help.duckduckgo.com/duckduckgo-help-pages/results/syntax", desc:"Reference for bangs and query operators." },
+    { name:"Bing", url:"https://www.bing.com/", desc:"Indexes pages Google's crawler sometimes skips." },
+    { name:"Intelligence X", url:"https://intelx.io/", desc:"Search leaks, pastes, darknet and archived data by selector." },
+    { name:"Yahoo", url:"https://www.yahoo.com/", desc:"Legacy engine still surfacing older indexed content." }
+  ]},
+  { id:"email", name:"Email and breach intelligence", desc:"Discovery, verification, and exposure history for a single address.", tools:[
+    { name:"IntelBase", url:"https://intelbase.is/", desc:"Reverse email lookup surfacing linked accounts, breaches, and infostealer logs.", pill:"Featured" },
+    { name:"Epieos", url:"https://epieos.com/", desc:"Reverse email and phone lookup with Google account enrichment." },
+    { name:"Have I Been Pwned", url:"https://haveibeenpwned.com/", desc:"Check whether an email appears in known data breaches." },
+    { name:"DeHashed", url:"https://dehashed.com/", desc:"Searchable breach database by email, name, IP, or username." },
+    { name:"Hunter.io", url:"https://hunter.io", desc:"Find and verify professional addresses on a domain." },
+    { name:"Hunter Email Verifier", url:"https://hunter.io/email-verifier", desc:"Confirm whether a specific address is valid." },
+    { name:"Phonebook.cz", url:"https://phonebook.cz", desc:"Passive search for emails, subdomains, and URLs." },
+    { name:"VoilaNorbert", url:"https://www.voilanorbert.com", desc:"Find an email from a name and company domain." },
+    { name:"Email Hippo", url:"https://tools.verifyemailaddress.io", desc:"Single and bulk email verification." },
+    { name:"Email Checker", url:"https://email-checker.net/validate", desc:"Quick deliverability check for one address." },
+    { name:"MXToolbox Header Analyzer", url:"https://mxtoolbox.com/EmailHeaders.aspx", desc:"Trace an email's route and originating server." }
+  ]},
+  { id:"web", name:"Website and attack surface", desc:"Domain ownership, hosting, tech stack, and exposed infrastructure.", tools:[
+    { name:"Shodan", url:"https://shodan.io", desc:"Search engine for internet-connected devices and services." },
+    { name:"Censys", url:"https://platform.censys.io/home", desc:"Internet-wide scan data on hosts, certificates, and services." },
+    { name:"ZoomEye", url:"https://www.zoomeye.ai/", desc:"Cyberspace search engine mapping global IPv4, IPv6, and domains." },
+    { name:"FOFA", url:"https://en.fofa.info/", desc:"Asset search engine, strong on Chinese infrastructure." },
+    { name:"Wappalyzer", url:"https://www.wappalyzer.com/", desc:"Identify the frameworks, CMS, and analytics a site runs." },
+    { name:"BuiltWith", url:"https://builtwith.com", desc:"Reveal a site's technology stack and hosting history." },
+    { name:"Domain Dossier", url:"https://centralops.net/co", desc:"Combined Whois, DNS, and traceroute lookups." },
+    { name:"VirusTotal", url:"https://www.virustotal.com", desc:"Scan URLs, domains, and files across many engines." },
+    { name:"Wayback Machine", url:"https://web.archive.org", desc:"Browse archived snapshots of a page over time." },
+    { name:"URLVoid", url:"https://www.urlvoid.com/", desc:"Check a domain's reputation across blocklists." },
+    { name:"ViewDNS.info", url:"https://viewdns.info/", desc:"DNS records, reverse IP, and Whois in one place." },
+    { name:"Whois", url:"https://www.whois.com/whois/", desc:"Domain registration and ownership records." },
+    { name:"JSpider", url:"https://iamshafayat.github.io/JSpider/", desc:"Crawl a site's JavaScript for hidden endpoints." },
+    { name:"ReconPro", url:"https://iamshafayat.github.io/ReconPro/", desc:"Passive recon toolkit for a target domain." }
+  ]},
+  { id:"image", name:"Image search", desc:"Reverse image search, face matching, and visual lookups.", tools:[
+    { name:"Google Images", url:"https://images.google.com", desc:"Reverse image search against Google's index." },
+    { name:"Yandex Images", url:"https://yandex.com/images/", desc:"Often the strongest matcher for faces and objects." },
+    { name:"TinEye", url:"https://tineye.com", desc:"Reverse search with first-seen dating." },
+    { name:"PimEyes", url:"https://pimeyes.com/en", desc:"Face-matching search across the public web." },
+    { name:"Bing Visual Search", url:"https://www.bing.com/visualsearch", desc:"Search by uploading or pasting an image." },
+    { name:"Google Trends", url:"https://trends.google.com/trends/", desc:"Search interest over time and by region." }
+  ]},
+  { id:"media", name:"Media forensics", desc:"Verify whether a photo or video is authentic, edited, or generated.", tools:[
+    { name:"Content Credentials Verify", url:"https://verify.contentauthenticity.org/", desc:"Read C2PA provenance data — capture device, edits, and AI generation." },
+    { name:"ExifTool", url:"https://exiftool.org/", desc:"The reference tool for reading and writing file metadata." },
+    { name:"Jimpl", url:"https://jimpl.com/", desc:"Browser-based EXIF viewer — no install needed." },
+    { name:"FotoForensics", url:"https://fotoforensics.com/", desc:"Error level analysis to spot manipulated regions." },
+    { name:"InVID WeVerify", url:"https://www.invid-project.eu/tools-and-services/invid-verification-plugin/", desc:"Browser plugin for video keyframes and reverse search." }
+  ]},
+  { id:"chain", name:"Blockchain and crypto", desc:"Trace wallets, transactions, and reported scam addresses.", tools:[
+    { name:"Etherscan", url:"https://etherscan.io/", desc:"Explore Ethereum addresses, transactions, and contracts." },
+    { name:"Blockchain.com Explorer", url:"https://www.blockchain.com/explorer", desc:"Bitcoin and major-chain address and transaction lookup." },
+    { name:"Arkham", url:"https://arkm.com/", desc:"Link wallet addresses to labelled real-world entities." },
+    { name:"Chainabuse", url:"https://chainabuse.com/", desc:"Community reports of scam and fraud-linked addresses." }
+  ]},
+  { id:"people", name:"People search", desc:"Names, phone numbers, and directory records.", tools:[
+    { name:"WhitePages", url:"https://www.whitepages.com", desc:"US directory of names, addresses, and numbers." },
+    { name:"TrueCaller", url:"https://www.truecaller.com", desc:"Caller ID and phone number reputation lookup." },
+    { name:"SpyDialer", url:"https://www.spydialer.com/default.aspx", desc:"Free reverse phone, address, and email lookup." },
+    { name:"Black Book Online", url:"https://www.blackbookonline.info/", desc:"Aggregated links to US public record sources." },
+    { name:"Xlek", url:"https://xlek.com/", desc:"People and background search aggregator." },
+    { name:"SocialCatfish", url:"https://socialcatfish.com/", desc:"Reverse search to verify someone's online identity." },
+    { name:"Twilio Lookup", url:"https://www.twilio.com/en-us/user-authentication-identity/lookup", desc:"Carrier, line type, and validity for a number." },
+    { name:"Fone Finder", url:"https://www.fonefinder.net/", desc:"Identify carrier and region from a US number." }
+  ]},
+  { id:"social", name:"Social media", desc:"Platform-specific search and username enumeration.", tools:[
+    { name:"WhatsMyName", url:"https://whatsmyname.app/", desc:"Check a username across hundreds of sites." },
+    { name:"Instant Username", url:"https://instantusername.com/", desc:"Quick availability check across platforms." },
+    { name:"Idcrawl", url:"https://www.idcrawl.com/", desc:"Cross-platform username and people search." },
+    { name:"X advanced search", url:"https://twitter.com/search-advanced", desc:"Filter posts by keyword, date, and account." },
+    { name:"Tinfoleak", url:"https://tinfoleak.com", desc:"Analyze an X account's activity and metadata." },
+    { name:"Twiangulate", url:"https://www.twiangulate.com/search/", desc:"Map mutual connections between two accounts." },
+    { name:"IntelX Facebook search", url:"https://intelx.io/tools?tab=facebook", desc:"Search indexed Facebook data via Intelligence X." },
+    { name:"Who Posted What?", url:"https://whopostedwhat.com/", desc:"Search Facebook posts by keyword and date." },
+    { name:"Radaris", url:"https://radaris.com/", desc:"Public profile and background aggregator." },
+    { name:"Infospace", url:"https://infospace.com/", desc:"Aggregated people and background search." },
+    { name:"Baby registry search", url:"https://registry.thebump.com/babyregistrysearch", desc:"Find registries by name to trace life events." }
+  ]},
+  { id:"network", name:"IP, network and fingerprint", desc:"Address reputation, routing, mail diagnostics, and browser fingerprinting.", tools:[
+    { name:"WhatIsMyIP", url:"https://www.whatismyip.com", desc:"Basic IP address and location lookup." },
+    { name:"IPVoid", url:"https://www.ipvoid.com", desc:"Check an IP's reputation and blacklist status." },
+    { name:"MXToolbox", url:"https://mxtoolbox.com", desc:"DNS, blacklist, and mail server diagnostics." },
+    { name:"AbuseIPDB", url:"https://www.abuseipdb.com/", desc:"Community-reported abusive IP database." },
+    { name:"BGP Toolkit", url:"https://bgp.he.net", desc:"Look up ASN, routing, and network ownership." },
+    { name:"IP Location", url:"https://iplocation.io/ip", desc:"Approximate geolocation for an IP address." },
+    { name:"IPQualityScore", url:"https://www.ipqualityscore.com/", desc:"Fraud, proxy, and VPN detection for an IP." },
+    { name:"DNS Leak Test", url:"https://www.dnsleaktest.com/", desc:"Check which DNS servers your connection uses." },
+    { name:"AmIUnique", url:"https://amiunique.org/", desc:"See how identifiable your own browser fingerprint is." }
+  ]},
+  { id:"geo", name:"Geolocation and imagery", desc:"Mapping, satellite archives, and place verification.", tools:[
+    { name:"Google Maps", url:"https://www.google.com/maps/", desc:"Mapping, satellite, and Street View." },
+    { name:"Google Earth", url:"https://earth.google.com/web/", desc:"3D imagery with historical overlays." },
+    { name:"ArcGIS Wayback", url:"https://livingatlas.arcgis.com/wayback/", desc:"Browse every past version of Esri's world imagery by date." },
+    { name:"Copernicus Browser", url:"https://dataspace.copernicus.eu/browser/", desc:"Free Sentinel satellite imagery with date and band control." },
+    { name:"Zoom Earth", url:"https://zoom.earth/", desc:"Current and historical satellite imagery, plus live weather." },
+    { name:"Bing Maps", url:"https://www.bing.com/maps", desc:"Microsoft's mapping and aerial imagery." },
+    { name:"Yandex Maps", url:"https://yandex.com/maps", desc:"Strong coverage of Russia and Eastern Europe." },
+    { name:"HERE Maps", url:"https://maps.here.com/", desc:"Mapping platform with detailed transit data." },
+    { name:"Kakao Map", url:"https://map.kakao.com/", desc:"Leading map service for South Korea." },
+    { name:"OpenStreetMap", url:"https://www.openstreetmap.org/", desc:"Open, editable map data from volunteers." },
+    { name:"Wikimapia", url:"https://wikimapia.org/", desc:"Crowd-annotated satellite map descriptions." },
+    { name:"Instant Street View", url:"https://www.instantstreetview.com/", desc:"Jump straight into Street View from an address." },
+    { name:"Dual Maps", url:"https://data.mashedworld.com/dualmaps/map.htm", desc:"View Street View and a map side by side." },
+    { name:"SunCalc", url:"https://suncalc.net/", desc:"Sun and shadow position for any place and time." },
+    { name:"Astrometry", url:"https://nova.astrometry.net/", desc:"Identify the night-sky position shown in an image." }
+  ]},
+  { id:"business", name:"Companies and funding", desc:"Corporate filings, investor portfolios, and press releases.", tools:[
+    { name:"OpenCorporates", url:"https://opencorporates.com/", desc:"Largest open database of company records worldwide." },
+    { name:"AI HIT Data", url:"https://www.aihitdata.com", desc:"Company financial and structural data." },
+    { name:"AngelPad portfolio", url:"https://angelpad.com/portfolio/", desc:"Accelerator portfolio — useful for tracing startup founders." },
+    { name:"Business Wire newsroom", url:"https://www.businesswire.com/portal/site/home/news/", desc:"Primary-source corporate press releases as they're filed." }
+  ]},
+  { id:"records", name:"Public records", desc:"Government, legal, and civil records.", tools:[
+    { name:"Voter Records", url:"https://www.voterrecords.com", desc:"US voter registration lookup by name and state." },
+    { name:"Search Systems", url:"https://publicrecords.searchsystems.net/", desc:"Directory of free public records by state." },
+    { name:"Spokeo", url:"https://www.spokeo.com", desc:"Aggregated public records and profile search." },
+    { name:"CourtListener", url:"https://www.courtlistener.com/", desc:"Search US court opinions and case filings." },
+    { name:"NSOPW", url:"https://www.nsopw.gov/", desc:"National sex offender public registry search." },
+    { name:"CrimeMapping", url:"https://www.crimemapping.com/home", desc:"Local crime incident data by area." },
+    { name:"Find a Grave", url:"https://www.findagrave.com/", desc:"Cemetery and burial record lookup." }
+  ]},
+  { id:"code", name:"Code and automation", desc:"Open-source tooling for enumeration and bulk recon.", tools:[
+    { name:"Sherlock", url:"https://github.com/sherlock-project/sherlock", desc:"Hunt usernames across hundreds of platforms." },
+    { name:"Maigret", url:"https://github.com/soxoj/maigret", desc:"Deep username search with profile parsing." },
+    { name:"Holehe", url:"https://github.com/megadose/holehe", desc:"Check which sites an email is registered on." },
+    { name:"Profil3r", url:"https://github.com/amitrajputfff/Profil3r", desc:"Enumerate accounts and emails tied to a name." },
+    { name:"GHunt", url:"https://github.com/mxrch/GHunt", desc:"Investigate a Google account from just an email." },
+    { name:"theHarvester", url:"https://github.com/laramies/theHarvester", desc:"Gather emails, subdomains, and hosts from public sources." },
+    { name:"SpiderFoot", url:"https://github.com/smicallef/spiderfoot", desc:"Automate recon across 200+ data sources." },
+    { name:"Gasmask", url:"https://github.com/twelvesec/gasmask", desc:"All-in-one OSINT automation for domains and emails." },
+    { name:"Pagodo", url:"https://github.com/opsdisk/pagodo", desc:"Automate Google dork searches at scale." },
+    { name:"Shodan Dorks", url:"https://github.com/humblelad/Shodan-Dorks", desc:"Curated Shodan queries for exposed systems." },
+    { name:"Collector", url:"https://github.com/thenurhabib/collector", desc:"Automated OSINT collection framework." }
+  ]}
+];
 
-    <!-- Features Section -->
-    <section class="features" id="features">
-        <div class="container">
-            <div class="section-title">
-                <h2>Why Choose OSINT Hunter?</h2>
-                <p>Our platform offers unique advantages for OSINT professionals</p>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <i class="fas fa-th-large"></i>
-                    </div>
-                    <h3>Organized Categories</h3>
-                    <p>Tools neatly categorized by function for easy navigation and discovery.</p>
-                </div>
-                <div class="feature-card fade-in delay-1">
-                    <div class="feature-icon">
-                        <i class="fas fa-bolt"></i>
-                    </div>
-                    <h3>Quick Access</h3>
-                    <p>Direct links to tools with no redirects or unnecessary steps.</p>
-                </div>
-                <div class="feature-card fade-in delay-2">
-                    <div class="feature-icon">
-                        <i class="fas fa-sync"></i>
-                    </div>
-                    <h3>Regular Updates</h3>
-                    <p>Our database is constantly updated with new tools and resources.</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">
-                        <i class="fas fa-mobile-alt"></i>
-                    </div>
-                    <h3>Mobile Friendly</h3>
-                    <p>Access our tools on any device with our responsive design.</p>
-                </div>
-                <div class="feature-card fade-in delay-1">
-                    <div class="feature-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <h3>Privacy Focused</h3>
-                    <p>We respect your privacy and don't track your searches.</p>
-                </div>
-                <div class="feature-card fade-in delay-2">
-                    <div class="feature-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <h3>Learning Resources</h3>
-                    <p>Tutorials and guides to help you master OSINT techniques.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+const railEl = document.getElementById('rail');
+const catsEl = document.getElementById('categories');
+const searchEl = document.getElementById('search');
+const clearBtn = document.getElementById('clear-btn');
+const metaEl = document.getElementById('search-meta');
+const noResultsEl = document.getElementById('no-results');
+const topBtn = document.getElementById('top-btn');
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-column">
-                    <h3>OSINT Hunter</h3>
-                    <p>Your comprehensive toolkit for open source intelligence gathering. We provide organized access to hundreds of specialized tools for digital investigations.</p>
-                </div>
-                <div class="footer-column">
-                    <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="https://www.piratesofthedeadflag.com">Go Pirates of the Dead Flag</a></li>
-                    </ul>
-                </div>
-                <div class="footer-column">
-                    <h3>OSINT Resources</h3>
-                    <ul class="footer-links">
-                        <li><a href="#">OSINT Framework</a></li>
-                        <li><a href="#">Beginner's Guide</a></li>
-                        <li><a href="#">Advanced Techniques</a></li>
-                        <li><a href="#">Privacy Tips</a></li>
-                        <li><a href="#">Legal Considerations</a></li>
-                    </ul>
-                </div>
-                <div class="footer-column">
-                    <h3>Contact</h3>
-                    <ul class="footer-links">
-                        <li><a href="#">Submit a Tool</a></li>
-                        <li><a href="https://facebook.com/PiratesoftheDeadFlag">Facebook</a></li>
-                        <li><a href="https://discord.gg/m5vf4NNq">Discord</a></li>
-                        <li><a href="https://github.com/PiratesoftheDeadFlag">GitHub</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="copyright">
-                <p>&copy; 2025 OSINT Hunter. All rights reserved. | Made By Alfaz Hossain ☠️</p>
-            </div>
-        </div>
-    </footer>
+const linkIco = '<span class="link-ico"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5H2.6a1 1 0 00-1 1v5.9a1 1 0 001 1h5.9a1 1 0 001-1V7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6.6 1.6h3.8v3.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.2 1.8L5.4 6.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>';
 
-    <script>
-        // Create enhanced space background
-        function createSpaceBackground() {
-            const spaceBackground = document.getElementById('spaceBackground');
-            const starCount = 300;
-            
-            // Create stars
-            for (let i = 0; i < starCount; i++) {
-                const star = document.createElement('div');
-                star.classList.add('star');
-                
-                // Random position
-                const x = Math.random() * 100;
-                const y = Math.random() * 100;
-                
-                // Random size
-                const size = Math.random() * 3;
-                
-                // Random animation delay
-                const delay = Math.random() * 5;
-                
-                star.style.left = `${x}%`;
-                star.style.top = `${y}%`;
-                star.style.width = `${size}px`;
-                star.style.height = `${size}px`;
-                star.style.animationDelay = `${delay}s`;
-                
-                spaceBackground.appendChild(star);
-            }
-            
-            // Create comets
-            for (let i = 0; i < 5; i++) {
-                const comet = document.createElement('div');
-                comet.classList.add('comet');
-                
-                // Random position
-                const x = Math.random() * 100 + 50;
-                const y = Math.random() * 50;
-                
-                // Random animation delay
-                const delay = Math.random() * 15;
-                
-                comet.style.left = `${x}%`;
-                comet.style.top = `${y}%`;
-                comet.style.animationDelay = `${delay}s`;
-                
-                spaceBackground.appendChild(comet);
-            }
-            
-            // Create nebulas
-            for (let i = 0; i < 3; i++) {
-                const nebula = document.createElement('div');
-                nebula.classList.add('nebula');
-                
-                // Random position
-                const x = Math.random() * 100;
-                const y = Math.random() * 100;
-                
-                // Random size
-                const size = 200 + Math.random() * 200;
-                
-                nebula.style.left = `${x}%`;
-                nebula.style.top = `${y}%`;
-                nebula.style.width = `${size}px`;
-                nebula.style.height = `${size}px`;
-                nebula.style.animationDelay = `${Math.random() * 10}s`;
-                
-                spaceBackground.appendChild(nebula);
-            }
-        }
+let totalTools = 0;
+let activeCat = 'all';
 
-        // Text typing animation
-        function typeText(element, text, speed = 100) {
-            let i = 0;
-            element.innerHTML = '';
-            
-            function type() {
-                if (i < text.length) {
-                    element.innerHTML += text.charAt(i);
-                    i++;
-                    setTimeout(type, speed);
-                }
-            }
-            
-            type();
-        }
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
 
-        // Simple animation on scroll
-        document.addEventListener('DOMContentLoaded', function() {
-            createSpaceBackground();
-            
-            // Start typing animations after a short delay
-            setTimeout(() => {
-                typeText(document.getElementById('typing-title'), 'Ultimate OSINT Toolkit');
-            }, 500);
-            
-            setTimeout(() => {
-                typeText(document.getElementById('tools-title'), 'Complete OSINT Tools Collection');
-            }, 1500);
-            
-            const fadeElements = document.querySelectorAll('.fade-in');
-            
-            const fadeInOnScroll = function() {
-                fadeElements.forEach(element => {
-                    const elementTop = element.getBoundingClientRect().top;
-                    const elementVisible = 150;
-                    
-                    if (elementTop < window.innerHeight - elementVisible) {
-                        element.style.opacity = "1";
-                        element.style.transform = "translateY(0)";
-                    }
-                });
-            };
-            
-            // Set initial state
-            fadeElements.forEach(element => {
-                element.style.opacity = "0";
-                element.style.transform = "translateY(30px)";
-                element.style.transition = "opacity 0.8s ease, transform 0.8s ease";
-            });
-            
-            window.addEventListener('scroll', fadeInOnScroll);
-            fadeInOnScroll(); // Check on load
-        });
-    </script>
+const allChip = document.createElement('button');
+allChip.type = 'button';
+allChip.className = 'chip';
+allChip.dataset.cat = 'all';
+allChip.setAttribute('aria-pressed','true');
+allChip.innerHTML = '<span class="dot" style="background:var(--text-faint)"></span>All tools';
+railEl.appendChild(allChip);
+
+DATA.forEach(cat => {
+  totalTools += cat.tools.length;
+  const color = 'var(--c-' + cat.id + ')';
+
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip';
+  chip.dataset.cat = cat.id;
+  chip.style.setProperty('--chip-color', color);
+  chip.setAttribute('aria-pressed','false');
+  chip.innerHTML = '<span class="dot"></span>' + esc(cat.name);
+  railEl.appendChild(chip);
+
+  const section = document.createElement('section');
+  section.className = 'category';
+  section.id = 'cat-' + cat.id;
+  section.dataset.cat = cat.id;
+  section.style.setProperty('--cat-color', color);
+
+  const head = document.createElement('div');
+  head.className = 'cat-head';
+  head.innerHTML =
+    '<h2><span class="cat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' + ICONS[cat.id] + '</svg></span>' + esc(cat.name) + '</h2>' +
+    '<p>' + esc(cat.desc) + '</p>' +
+    '<span class="count">' + cat.tools.length + ' tools</span>';
+
+  const list = document.createElement('div');
+  list.className = 'tool-list';
+
+  cat.tools.forEach(tool => {
+    const a = document.createElement('a');
+    a.href = tool.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = 'tool';
+    a.dataset.name = tool.name;
+    a.dataset.desc = tool.desc;
+    a.dataset.pill = tool.pill || '';
+    a.dataset.search = (tool.name + ' ' + tool.desc + ' ' + cat.name).toLowerCase();
+    a.innerHTML =
+      '<span class="tool-name"><span class="js-name">' + esc(tool.name) + '</span>' +
+      (tool.pill ? '<span class="pill">' + esc(tool.pill) + '</span>' : '') + linkIco + '</span>' +
+      '<span class="tool-desc js-desc">' + esc(tool.desc) + '</span>';
+    list.appendChild(a);
+  });
+
+  section.append(head, list);
+  catsEl.appendChild(section);
+});
+
+document.getElementById('stat-tools').textContent = totalTools;
+document.getElementById('stat-cats').textContent = DATA.length;
+document.getElementById('meta-tools').textContent = totalTools;
+document.getElementById('meta-cats').textContent = DATA.length;
+document.getElementById('header-count').textContent = totalTools + ' tools · ' + DATA.length + ' categories';
+
+function highlight(text, query){
+  const safe = esc(text);
+  if (!query) return safe;
+  const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return safe.replace(new RegExp('(' + pattern + ')', 'ig'), '<mark>$1</mark>');
+}
+
+function applyFilter(){
+  const raw = searchEl.value.trim();
+  const q = raw.toLowerCase();
+  let visible = 0;
+
+  document.querySelectorAll('.category').forEach(section => {
+    const catOk = activeCat === 'all' || section.dataset.cat === activeCat;
+    let shown = 0;
+    section.querySelectorAll('.tool').forEach(tool => {
+      const match = catOk && (!q || tool.dataset.search.includes(q));
+      tool.hidden = !match;
+      if (match) {
+        shown++;
+        tool.querySelector('.js-name').innerHTML = highlight(tool.dataset.name, raw);
+        tool.querySelector('.js-desc').innerHTML = highlight(tool.dataset.desc, raw);
+      }
+    });
+    section.hidden = shown === 0;
+    visible += shown;
+  });
+
+  noResultsEl.style.display = visible === 0 ? 'block' : 'none';
+  clearBtn.style.display = raw ? 'flex' : 'none';
+
+  if (raw) {
+    metaEl.textContent = visible + (visible === 1 ? ' tool matches “' : ' tools match “') + raw + '”';
+  } else if (activeCat !== 'all') {
+    const cat = DATA.find(c => c.id === activeCat);
+    metaEl.textContent = 'Showing ' + visible + ' tools in ' + (cat ? cat.name.toLowerCase() : 'this category') + '.';
+  } else {
+    metaEl.textContent = '';
+  }
+}
+
+searchEl.addEventListener('input', applyFilter);
+
+clearBtn.addEventListener('click', () => {
+  searchEl.value = '';
+  applyFilter();
+  searchEl.focus();
+});
+
+railEl.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  activeCat = chip.dataset.cat;
+  railEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+  applyFilter();
+  if (activeCat === 'all') {
+    window.scrollTo({ top:0, behavior:'smooth' });
+  } else {
+    const target = document.getElementById('cat-' + activeCat);
+    if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  searchEl.value = '';
+  activeCat = 'all';
+  railEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.cat === 'all')));
+  applyFilter();
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== searchEl) {
+    e.preventDefault();
+    searchEl.focus();
+    searchEl.select();
+  }
+  if (e.key === 'Escape' && document.activeElement === searchEl) {
+    searchEl.value = '';
+    applyFilter();
+  }
+});
+
+const themeBtn = document.getElementById('theme-btn');
+const themeIcon = document.getElementById('theme-icon');
+const moonPath = '<path d="M13.2 9.6A5.6 5.6 0 016.4 2.8a5.6 5.6 0 106.8 6.8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>';
+const sunPath = '<circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2L3.1 3.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>';
+
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  themeIcon.innerHTML = mode === 'light' ? moonPath : sunPath;
+  themeBtn.setAttribute('aria-label', mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+  try { localStorage.setItem('osint-hunter-theme', mode); } catch (err) {}
+}
+
+let stored = null;
+try { stored = localStorage.getItem('osint-hunter-theme'); } catch (err) {}
+setTheme(stored === 'light' ? 'light' : 'dark');
+
+themeBtn.addEventListener('click', () => {
+  setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+});
+
+/* ---- category rail: fades, arrows, expand, gentle auto-scroll ---- */
+const railShell = document.getElementById('rail-shell');
+const railPrev = document.getElementById('rail-prev');
+const railNext = document.getElementById('rail-next');
+const railExpand = document.getElementById('rail-expand');
+const railExpandLabel = document.getElementById('rail-expand-label');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+let expanded = false;
+let autoOn = !reduceMotion && !isTouchDevice;
+let autoDir = 1;
+let autoPaused = false;
+let lastFrame = 0;
+
+function railMax(){
+  return railEl.scrollWidth - railEl.clientWidth;
+}
+
+function updateRailUI(){
+  if (expanded) {
+    railShell.removeAttribute('data-fade');
+    railPrev.disabled = true;
+    railNext.disabled = true;
+    return;
+  }
+  const max = railMax();
+  const x = railEl.scrollLeft;
+  const atStart = x <= 2;
+  const atEnd = x >= max - 2;
+
+  if (max <= 2) railShell.removeAttribute('data-fade');
+  else if (atStart) railShell.dataset.fade = 'end';
+  else if (atEnd) railShell.dataset.fade = 'start';
+  else railShell.dataset.fade = 'both';
+
+  railPrev.disabled = atStart || max <= 2;
+  railNext.disabled = atEnd || max <= 2;
+}
+
+function stopAuto(){ autoOn = false; }
+
+function autoStep(ts){
+  if (autoOn && !autoPaused && !expanded) {
+    const max = railMax();
+    if (max > 2) {
+      const dt = lastFrame ? Math.min(ts - lastFrame, 50) : 16;
+      railEl.style.scrollBehavior = 'auto';
+      railEl.scrollLeft += autoDir * (dt * 0.022);
+      railEl.style.scrollBehavior = '';
+      if (railEl.scrollLeft >= max - 1) autoDir = -1;
+      if (railEl.scrollLeft <= 1) autoDir = 1;
+      updateRailUI();
+    }
+  }
+  lastFrame = ts;
+  requestAnimationFrame(autoStep);
+}
+requestAnimationFrame(autoStep);
+
+['pointerenter','focusin'].forEach(ev => railShell.addEventListener(ev, () => { autoPaused = true; }));
+['pointerleave','focusout'].forEach(ev => railShell.addEventListener(ev, () => { autoPaused = false; }));
+['pointerdown','wheel','touchstart','keydown'].forEach(ev =>
+  railShell.addEventListener(ev, stopAuto, { passive:true })
+);
+
+railPrev.addEventListener('click', () => { stopAuto(); railEl.scrollBy({ left:-220, behavior:'smooth' }); });
+railNext.addEventListener('click', () => { stopAuto(); railEl.scrollBy({ left:220, behavior:'smooth' }); });
+railEl.addEventListener('scroll', updateRailUI, { passive:true });
+window.addEventListener('resize', updateRailUI);
+
+railExpand.addEventListener('click', () => {
+  expanded = !expanded;
+  stopAuto();
+  railEl.classList.toggle('expanded', expanded);
+  railExpand.setAttribute('aria-expanded', String(expanded));
+  railExpandLabel.textContent = expanded ? 'Less' : 'All';
+  railExpand.setAttribute('aria-label', expanded ? 'Collapse category list' : 'Show all categories');
+  if (!expanded) railEl.scrollLeft = 0;
+  updateRailUI();
+});
+
+updateRailUI();
+
+/* ---- staggered card reveal ---- */
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  const cards = document.querySelectorAll('.tool');
+  cards.forEach(c => c.classList.add('reveal'));
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const list = entry.target.parentElement;
+      const index = Array.prototype.indexOf.call(list.children, entry.target);
+      entry.target.style.transitionDelay = Math.min(index, 8) * 35 + 'ms';
+      entry.target.classList.add('shown');
+      obs.unobserve(entry.target);
+    });
+  }, { rootMargin:'0px 0px -40px 0px', threshold:0.05 });
+  cards.forEach(c => io.observe(c));
+}
+
+window.addEventListener('scroll', () => {
+  topBtn.style.display = window.scrollY > 700 ? 'flex' : 'none';
+});
+
+topBtn.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+applyFilter();
+</script>
 </body>
 </html>
